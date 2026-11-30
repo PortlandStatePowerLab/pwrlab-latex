@@ -519,7 +519,6 @@ Set these in `docker-compose.yml` (or as environment variables without Docker).
 | Variable | Default | Meaning |
 |---|---|---|
 | `PORT` | `3000` | HTTP port |
-| `DATA_DIR` | `./data` | Where the SQLite database lives |
 | `BUILD_DIR` | `$DATA_DIR/builds` | Compile working folders (a cache; safe to delete) |
 | `ALLOW_REGISTRATION` | `true` | `false` turns sign-up off completely, whatever the Team page says (the first user can always register) |
 | `REGISTRATION_CODE` | *(none)* | If set, sign-up requires this code |
