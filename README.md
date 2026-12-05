@@ -11,7 +11,7 @@ LabTeX is a self-hosted web app where your lab writes LaTeX and Quarto documents
 - Run the Python cells of a Quarto document on your own computer, with your own Python and data, and share the results with the project.
 - Convert documents between LaTeX and Quarto.
 - Share projects with people in and outside the lab, using five permission levels.
-- Assign tasks, @mention teammates, and get notified about what changed.
+- Assign tasks, @mention teammates, and get notified about what changed, in the app and by email.
 - Keep a shared lab bibliography and lab templates.
 - Go back to any earlier version of a project.
 
@@ -89,6 +89,15 @@ The top bar switches between **Editor**, **Split** and **PDF** views. On the lef
 - Use the buttons above the file list to create a **new file** (📄), a **new folder** (📁) or **upload files** (⤒). You can also drag files from your computer onto the file list, including images, data and `.bib` files.
 - Each file's ⋯ menu lets you rename or move it, download it, delete it, convert it between LaTeX and Quarto, or **Set as main document**. The main document is marked with a ★, and it's the file that gets compiled.
 
+### Document outline
+
+Below the file list, **Outline** shows the headings of your document as a tree: chapters, sections and subsections in LaTeX (plus the abstract and, in Beamer, the slide titles), or the `#` headings in Quarto. The section your cursor is in is highlighted and follows you as you move or type.
+
+- **Click a heading** to jump to it, even if it's in another file.
+- **The whole document:** when the open file is the main document or a file it includes (`\input`, `\include`, `\subfile`, `\import`, `{{< include >}}`), the outline covers the whole document across files and says "whole document". Other files show their own headings.
+- Unnumbered headings (`\section*`, `{.unnumbered}`) are shown in italics. Commented-out headings and `#` lines inside code cells are ignored.
+- Click ▾ next to a heading to fold its subsections. Click **Outline** to hide or show the panel, and drag its top edge to make it taller or shorter. LabTeX remembers both.
+
 ### Editing
 
 - Syntax highlighting for LaTeX, Markdown/Quarto (including the Python inside Quarto code cells), BibTeX and Python.
@@ -98,8 +107,52 @@ The top bar switches between **Editor**, **Split** and **PDF** views. On the lef
   - Labels in `\ref{}`.
   - File names in `\input{}`, `\includegraphics{}` and similar.
   - In Quarto, typing `@` suggests citation keys and cross-reference labels (`@fig-…`, `@tbl-…`, `@eq-…`, `@sec-…`).
+- **Wrapping a selection:** select text and type `(`, `[`, `{` or `"` to put it in brackets or quotes. Type `$` to make it math: `x1` becomes `$x1$`, and a second `$` makes `$$x1$$`. In Quarto files, `*` and `` ` `` wrap it too (`*italic*`, `**bold**`, `` `code` ``). With nothing selected, these keys type a single character as usual. One Ctrl/⌘+Z removes the added characters.
 - Your browser's spell-check underlines misspelled words.
-- Ctrl/⌘+B and Ctrl/⌘+I wrap the selection in bold or italic, and Ctrl/⌘+/ comments out the current line. Ctrl/⌘+F searches the current file.
+- Ctrl/⌘+B and Ctrl/⌘+I wrap the selection in bold or italic (`\textbf`/`\textit` in LaTeX, `**`/`*` in Quarto), and Ctrl/⌘+/ comments out the current line. Ctrl/⌘+F searches the current file.
+
+### The Insert ribbon
+
+Above the editor, a row of buttons inserts common elements: LaTeX in `.tex` files and Quarto Markdown in `.qmd` and `.md` files. It appears for people with Editor access.
+
+| Button | Inserts |
+|---|---|
+| **B** / *I* | Bold or italic (wraps the selected text) |
+| **Heading ▾** | Chapter, section, subsection… (`\section{…}` with a `\label`, or `## … {#sec-…}`) |
+| **List ▾** | Bulleted, numbered or description list. Selected lines become the items |
+| **Figure** | Opens a dialog: pick an image from the project or upload one, write the caption, and set the label, width and (LaTeX) placement |
+| **Table** | Opens a dialog: drag over the grid to choose rows and columns, then add a caption and label, choose a header row, alignment and (LaTeX) line style |
+| **Equation ▾** | Inline math, numbered or unnumbered equation, aligned equations, cases, matrix, fraction, square root, sum |
+| **Cite** / **Ref** | `\cite{}` / `\ref{}` (or `[@]` / `@` in Quarto) and opens the list of citation keys or labels |
+| **Footnote** / **Link** | A footnote, or a link (the selected text becomes the link text; a selected URL becomes the link) |
+| **Note ▾** (Quarto) | Callout boxes: Note, Tip, Important, Warning, Caution; a note without a title; a collapsed note (HTML); a margin note |
+| **Code ▾** | Quarto: a Python cell (runs with ▶ Run Python), a Python cell that makes a figure, a code block that isn't run, inline code. LaTeX: a verbatim block or inline code |
+| **⋯** | Quotation, page break, comment, include a file, and more (two columns, PDF-only content, bibliography…) |
+
+After inserting, the first part to fill in is selected. Press **Tab** to jump to the next one, for example from table cell to table cell or from an equation to its label, and **Esc** to stop. The Figure and Table dialogs make a label from the caption (`fig:voltage-profile`, `#tbl-measured-voltages`) and tell you how to refer to it. Some options need a package in the preamble, and LabTeX reminds you when they do: *booktabs* for the professional table style, and *float* for "Exactly here" figure placement. In narrow windows, only the most used buttons keep their names; hover over any button to see what it does.
+
+### Editor appearance: themes and color by meaning
+
+Open **☰ Menu → Editor appearance…** in a project, or *your name → Editor appearance* on the Projects page. Everything here is per person: it's saved with your account, applies to all your projects, and doesn't change what collaborators see or the PDF.
+
+**Themes.** Pick an editor theme for each mode of LabTeX: one for when LabTeX is light, one for when it's dark (the ☀ switch). The theme colors the editor's background, text, selection and line numbers, and the syntax colors; the rest of LabTeX keeps its own colors. Built in: **Dark+** and **Light+** (VS Code's defaults), **GitHub Light/Dark**, **One Dark**, **Dracula**, **Monokai**, **Solarized Light/Dark** and **Nord**. *LabTeX (default)* keeps the standard colors.
+
+**Importing a VS Code theme.** Click **Import a VS Code theme…** and choose either:
+- a theme's **`.json`** file (from the theme's GitHub page, or sites such as vscodethemes.com), or
+- an extension's **`.vsix`** file (on the VS Code Marketplace, *Download Extension* on the theme's page). LabTeX adds every color theme inside it.
+
+The imported theme is selected right away for its mode (dark themes for dark mode, light for light), and it appears in your list with a color swatch and a **Remove** button. Lab admins can tick **Add for everyone in the lab** to make a theme available to all lab members under *Lab themes*. Only colors are read from theme files; anything else in them is ignored. VS Code and LabTeX split text into slightly different pieces, so a few colors are matched to the closest kind of text: LaTeX commands, math, comments and Python look as in VS Code, and an occasional detail may get a neighboring color.
+
+### Color by meaning
+
+LaTeX and Quarto files are colored by token type: commands, arguments, math and comments. If you'd like the colors to show *what* things are, turn on **Color by meaning** in the same dialog. It's off by default.
+
+- **Environments are colored by family:** math (`equation`, `align`, `$…$`, `\[…\]`), figures and tables, lists, code listings, theorems and proofs. `\begin` and `\end` share the color, so you can see where a block starts and stops.
+- **Commands are colored by role:** headings, references and citations, labels, text formatting, file paths (`\includegraphics`, `\input`), and definitions (`\newcommand`, `\usepackage`). Inside math, commands such as `\frac` and `\alpha` are a different shade from the rest of the math.
+- **In Quarto:** headings, cross-references (`@fig-…`), citations (`[@key]`), labels (`{#fig-…}`), image paths, `{{< … >}}` shortcodes, `$` math, callout notes (each kind in its own color), Python cells and their `#|` options.
+- **Background behind blocks** (a separate switch): a faint tint with a thin bar on the left behind equations, figures and tables, code, and Quarto notes.
+
+The dialog has a live preview for LaTeX and Quarto. With a theme selected, color by meaning takes its colors from the theme, so the two look like one. Names are recognized by pattern: standard environments get their family's color, and your own environments do too when their name says what they are (`myproof`, `keytheorem`). Others get a neutral color.
 
 ### Searching the whole project
 
@@ -133,6 +186,19 @@ BibTeX, biber, glossaries, acronyms and nomenclature run automatically when your
 This works for LaTeX projects and for the PDF of Quarto projects, including chapters pulled in with `{{< include >}}`. For Quarto, LabTeX finds the matching line by comparing words, because Quarto doesn't record where each line came from. A Quarto jump may land a line or two off, especially around equations and figures.
 
 The PDF toolbar has zoom buttons, **Fit width**, a page counter, and a download button.
+
+**Links in the PDF work in the preview.** With `hyperref` (and in every Quarto PDF), click a reference to an equation, figure, table or section, a citation, or a table-of-contents entry to jump there; the spot is briefly marked. **↩ Back** in the PDF toolbar (or Alt+←) returns to where you were, even after several jumps. Web links open in a new tab.
+
+### Searching the PDF
+
+Click 🔍 in the PDF toolbar, or press **Ctrl/⌘+F** while the PDF has focus (click it first; in the editor, Ctrl/⌘+F searches the source). Text selected in the PDF is searched right away.
+
+- Every match is highlighted, the current one in orange. The bar shows "3 of 17"; **Enter** / **Shift+Enter** (or ↓ / ↑) go to the next / previous match.
+- **Aa** matches case and **ab** whole words.
+- **↗ Source** opens the current match in your `.tex` or `.qmd` file, like double-clicking it.
+- The search covers all pages and stays open across recompiles and zoom changes. **Esc** or ✕ closes it.
+
+Ligatures (ﬁ, ﬂ) and words hyphenated at the end of a line are found as normal words. Math can't be searched as you typed it (`x^2`), because a PDF stores it as positioned symbols.
 
 ### Errors explained
 
@@ -386,7 +452,16 @@ The 🔔 bell shows a live count of what's new:
 - labelled versions;
 - for admins, new sign-ups.
 
-Clicking a notification opens the exact project, comment thread or task. You can also turn on desktop notifications for when LabTeX is in a background tab. LabTeX doesn't send email.
+Clicking a notification opens the exact project, comment thread or task. You can also turn on desktop notifications for when LabTeX is in a background tab.
+
+### Email notifications
+
+If the server has email set up (see [Setting up email](#setting-up-email)), LabTeX also sends an email when:
+
+- **a project is shared with you**: who shared it, the project name, your role and what it lets you do, with an **Open the project** button;
+- **a task is assigned to you**: the task, its due date and description, with an **Open the task** button.
+
+If you aren't signed in, the buttons take you to the sign-in page first and then straight to the project or task. You never get an email about something you did yourself. To choose which emails you get, click your name → **Email notifications**. Both kinds are on until you turn them off. Everything also appears under 🔔 as before.
 
 ---
 
@@ -422,6 +497,7 @@ Lab admins manage people from the **Team** page.
 - **+ Add member** creates an account directly.
 - A member's ⋯ menu lets you reset their password, give or remove admin rights, or **Remove from lab team**. Removed members keep their account and their own projects.
 - **Share suggestions by email domain:** under "When sharing, also suggest accounts with these email domains", list the domains to suggest in the Share dialog (e.g. `pdx.edu, ohsu.edu`). Leave it empty to turn this off. LabTeX doesn't verify email addresses, so a pdx.edu address is a hint, not proof of identity.
+- **Email:** the Team page shows whether email notifications are on and which address they're sent from. **Send me a test email** checks the setup and explains what's wrong if sending fails.
 - Lab admins can open every project.
 
 ---
@@ -432,12 +508,14 @@ Lab admins manage people from the **Team** page.
 |---|---|
 | Ctrl/⌘+S or Ctrl/⌘+Enter | Compile |
 | Ctrl/⌘+Shift+F | Search all files in the project |
-| Ctrl/⌘+F | Search the current file |
+| Ctrl/⌘+F | Search the current file (in the editor) or the PDF (when the PDF has focus) |
 | Ctrl/⌘+B / Ctrl/⌘+I | Bold / italic |
+| Tab / Shift+Tab | After an insert from the ribbon: next / previous part to fill in |
 | Ctrl/⌘+/ | Comment or uncomment the line |
 | Ctrl/⌘+Alt+M | Comment on the selected text |
 | Ctrl/⌘+Z | Undo |
 | Double-click in the PDF | Jump to the source line |
+| Alt+← (in the PDF) | Back to where you were before following a link |
 
 ---
 
@@ -497,6 +575,23 @@ location / {
 }
 ```
 
+### Setting up email
+
+LabTeX can email people when a project is shared with them or a task is assigned to them. It sends through an existing email account; a Gmail account works well for a lab, since a personal Gmail account can send up to 500 emails a day.
+
+1. **Create an app password for the Gmail account.** Sign in to the account (e.g. psu.powerlab@gmail.com) and turn on **2-Step Verification** at [myaccount.google.com/security](https://myaccount.google.com/security). Then open [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), enter a name such as "LabTeX", and click **Create**. Google shows a 16-letter password. Copy it; it's shown only once. Gmail doesn't accept the account's normal password from programs, only app passwords.
+2. **Put it in a `.env` file** next to `docker-compose.yml`:
+   ```bash
+   cp .env.example .env
+   chmod 600 .env        # only you can read it
+   nano .env             # set SMTP_USER, SMTP_PASS (the app password) and PUBLIC_URL
+   ```
+   `PUBLIC_URL` is the address people use to open LabTeX, such as `https://latex.yourlab.org`. The buttons in emails link there. The password stays in `.env` only: it isn't in `docker-compose.yml`, isn't copied into the Docker image, and is never shown in LabTeX.
+3. **Restart LabTeX:** `docker compose up -d`. The log (`docker compose logs labtex`) says "Email notifications on: sending as …".
+4. **Test it:** open the Team page and click **Send me a test email**. If it fails, LabTeX says why, for example that Gmail needs an app password or that the server can't reach Gmail.
+
+To use another mail server, such as a university mail relay, set `SMTP_HOST` and `SMTP_PORT` as well. To turn email off, empty `SMTP_USER` and `SMTP_PASS` and restart. If the mail server is down, LabTeX retries each email a few times over several minutes. Sharing and tasks never wait for email.
+
 ### Running without Docker
 
 ```bash
@@ -519,6 +614,7 @@ Set these in `docker-compose.yml` (or as environment variables without Docker).
 | Variable | Default | Meaning |
 |---|---|---|
 | `PORT` | `3000` | HTTP port |
+| `DATA_DIR` | `./data` | Where the SQLite database lives |
 | `BUILD_DIR` | `$DATA_DIR/builds` | Compile working folders (a cache; safe to delete) |
 | `ALLOW_REGISTRATION` | `true` | `false` turns sign-up off completely, whatever the Team page says (the first user can always register) |
 | `REGISTRATION_CODE` | *(none)* | If set, sign-up requires this code |
@@ -534,6 +630,11 @@ Set these in `docker-compose.yml` (or as environment variables without Docker).
 | `MAX_CONCURRENT_QUARTO` | `2` | Quarto renders that run at once. They wait in a separate line, so Quarto work never delays LaTeX compiles |
 | `QUARTO_TIMEOUT_SECONDS` | `180` | Stop Quarto renders that run longer than this |
 | `CONVERT_TIMEOUT_SECONDS` | `120` | Stop conversions that run longer than this |
+| `SMTP_USER` / `SMTP_PASS` | *(none)* | Email account and (app) password for notification emails. Empty = no emails. Best kept in `.env` |
+| `SMTP_HOST` / `SMTP_PORT` | Gmail: `smtp.gmail.com` / `465` | Mail server, for accounts other than Gmail (port `587` uses STARTTLS) |
+| `SMTP_SECURE` | `true` for port 465 | Force TLS on (`true`) or STARTTLS (`false`) |
+| `MAIL_FROM` / `MAIL_FROM_NAME` | `SMTP_USER` / `LabTeX` | Sender address and name |
+| `PUBLIC_URL` | *(none)* | The address people use to open LabTeX; used for links in emails |
 
 The sign-up mode and the email domains for share suggestions are set by admins on the Team page, not here.
 
@@ -567,6 +668,7 @@ helper:  labtex_helper.py long-polls /api/helper/next, runs cells locally, posts
 
 - `server/`:
   - `index.js`: REST API.
+  - `notify.js`, `mail.js`: in-app notifications and notification emails.
   - `collab.js`: Yjs WebSocket server.
   - `compile.js`: latexmk, queues, log parser.
   - `diagnose.js`: plain-language error explanations.
@@ -575,7 +677,7 @@ helper:  labtex_helper.py long-polls /api/helper/next, runs cells locally, posts
   - `python.js`: Python helper API.
   - `convert/`: pandoc conversion with Lua filters.
   - `db.js`, `auth.js`, `templates.js`.
-- `client/`: the single-page app (CodeMirror 6, y-codemirror, pdf.js), bundled by esbuild into `public/app.js`.
+- `client/`: the single-page app (CodeMirror 6, y-codemirror, pdf.js), bundled by esbuild into `public/app.js`. `ribbon.js` is the Insert ribbon, `outline.js` the document outline, `semantic.js` color by meaning, `themes.js` editor themes, `pdfsearch.js` PDF search and `search.js` the project search. `server/vscode-theme.js` imports VS Code themes.
 - `helper/labtex_helper.py`: the Python helper (standard library only).
 
 To add built-in templates, edit `server/templates.js`. Usually it's easier to make a project and tick **☰ Menu → Project settings → Lab template**.
