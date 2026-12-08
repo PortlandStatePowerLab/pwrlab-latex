@@ -264,6 +264,10 @@ Things to know:
 - **Figure paths** in an included file may be written relative to that file (like `../figures/plot.svg`). LabTeX adjusts them automatically and notes this in the logs.
 - **SVG figures** are converted to PDF automatically for the PDF output.
 
+### Mermaid diagrams
+
+```` ```{mermaid} ```` diagrams (flowcharts, sequence diagrams…) work in both outputs. In the HTML preview the browser draws them; for the PDF, Quarto draws them with a headless Chromium on the server, which the Docker image includes. A tall diagram can run past the bottom of a PDF page: give it a height in inches with a first line `%%| fig-height: 5.5` (or `fig-width`), or lay it out sideways with `flowchart LR`.
+
 ### Python cells
 
 Python cells can run on your own computer with the LabTeX Python helper (next section). The server itself never runs code. Projects without a helper show code cells as code listings.
@@ -272,7 +276,6 @@ Python cells can run on your own computer with the LabTeX Python helper (next se
 
 - Quarto extensions and custom formats (such as journal formats installed with `quarto add`).
 - Filters and project scripts (`pre-render`/`post-render`).
-- Mermaid diagrams. Export them as images instead.
 - Quarto book or website projects (`_quarto.yml` with a chapter list). Use a `main.qmd` with includes as shown above.
 - R, Julia and other languages. Their cells are shown as code.
 
@@ -336,6 +339,8 @@ The helper asks before running code that someone else wrote, because a cell can 
   Then it asks before running.
 - Answer **a** to trust that project from then on.
 - `python labtex_helper.py ask always|changes|never` changes the default.
+
+A cell with `#| eval: false` is shown but never run, by Quarto or by LabTeX. If every cell has it, ▶ Run Python says so; change it to `#| eval: true` (or delete the line) in the cells you want to run.
 
 ### Results
 
@@ -597,7 +602,8 @@ To use another mail server, such as a university mail relay, set `SMTP_HOST` and
 ```bash
 sudo apt install texlive-full latexmk nodejs npm                 # Node 20+ required
 sudo apt install pandoc poppler-utils ghostscript librsvg2-bin   # conversion and figures (pandoc 3+)
-# Install Quarto (https://quarto.org/docs/download/) to compile .qmd projects
+# Install Quarto (https://quarto.org/docs/download/) to compile .qmd projects,
+# and chromium for Mermaid diagrams in Quarto PDFs (sudo apt install chromium)
 npm ci
 npm run build
 DATA_DIR=/var/lib/labtex PORT=3000 npm start
@@ -628,6 +634,7 @@ Set these in `docker-compose.yml` (or as environment variables without Docker).
 | `PANDOC_BIN` | `pandoc` | pandoc program used for conversion |
 | `QUARTO_BIN` | `quarto` | Quarto program used to compile `.qmd` projects |
 | `MAX_CONCURRENT_QUARTO` | `2` | Quarto renders that run at once. They wait in a separate line, so Quarto work never delays LaTeX compiles |
+| `QUARTO_CHROMIUM` | found automatically | Chrome/Chromium program Quarto uses to draw Mermaid diagrams in PDFs (the Docker image installs Chromium; build with `--build-arg WITH_CHROMIUM=false` to leave it out) |
 | `QUARTO_TIMEOUT_SECONDS` | `180` | Stop Quarto renders that run longer than this |
 | `CONVERT_TIMEOUT_SECONDS` | `120` | Stop conversions that run longer than this |
 | `SMTP_USER` / `SMTP_PASS` | *(none)* | Email account and (app) password for notification emails. Empty = no emails. Best kept in `.env` |
