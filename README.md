@@ -14,6 +14,7 @@ LabTeX is a self-hosted web app where your lab writes LaTeX and Quarto documents
 - Assign tasks, @mention teammates, and get notified about what changed, in the app and by email.
 - Keep a shared lab bibliography and lab templates.
 - Go back to any earlier version of a project.
+- Sync projects with GitHub repositories, both ways.
 
 ## Contents
 
@@ -27,6 +28,7 @@ LabTeX is a self-hosted web app where your lab writes LaTeX and Quarto documents
 - [Working together](#working-together)
 - [Bibliographies and templates](#bibliographies-and-templates)
 - [Version history](#version-history)
+- [Syncing with GitHub](#syncing-with-github)
 - [For lab admins](#for-lab-admins)
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - [Installing LabTeX on a server](#installing-labtex-on-a-server)
@@ -266,7 +268,7 @@ Things to know:
 
 ### Mermaid diagrams
 
-```` ```{mermaid} ```` diagrams (flowcharts, sequence diagrams…) work in both outputs. In the HTML preview the browser draws them; for the PDF, Quarto draws them with a headless Chromium on the server, which the Docker image includes. A tall diagram can run past the bottom of a PDF page: give it a height in inches with a first line `%%| fig-height: 5.5` (or `fig-width`), or lay it out sideways with `flowchart LR`.
+```` ```{mermaid} ```` diagrams (flowcharts, sequence diagrams…) work in both outputs. In the HTML preview the browser draws them; for the PDF, Quarto draws them with a headless Chromium on the server, which the Docker image includes. If Chromium can't start, the compile error says so and quotes the browser's own message (older versions showed only Quarto's bare `AssertionError`). LabTeX starts Chromium through a small launcher with container-friendly options (no `/dev/shm`, no crash reporter, a profile folder in the build's cache), which avoids the usual causes; the browser's messages for each render are kept in the build's `.labtex-cache/chromium.log`. A tall diagram can run past the bottom of a PDF page: give it a height in inches with a first line `%%| fig-height: 5.5` (or `fig-width`), or lay it out sideways with `flowchart LR`.
 
 ### Python cells
 
@@ -490,6 +492,54 @@ Before a restore, LabTeX saves a snapshot of the current state, so you can undo 
 
 ---
 
+## Syncing with GitHub
+
+A project can be linked to a GitHub repository (or one folder of it). **⟳ Sync** then brings in what changed on GitHub and sends what changed in LabTeX, so you can also work on the files on your own computer, or keep the paper next to its code.
+
+### 1. Connect your GitHub account (once)
+
+Click your name → **GitHub**, and paste a *fine-grained personal access token*. To create one:
+
+1. On GitHub: **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token** ([direct link](https://github.com/settings/personal-access-tokens/new)).
+2. Name it "LabTeX" and pick an expiration date.
+3. **Repository access:** *Only select repositories*, and choose the ones you'll sync. For repositories of a lab organization, choose the organization as the *Resource owner* (the organization may need to approve the token).
+4. **Permissions → Repository permissions → Contents:** *Read and write*.
+5. Generate the token, copy it (it starts with `github_pat_`) and paste it into LabTeX.
+
+LabTeX checks the token with GitHub, stores it encrypted, and never shows it again. Each person uses their own token, and syncs are committed under their own GitHub account (with GitHub's private no-reply email address, so no email is made public). When a token expires, paste a new one in the same place.
+
+### 2. Link a project
+
+In the project, **☰ Menu → GitHub sync…** (project admins and owners):
+
+- **Repository:** `owner/name`, or paste its GitHub address.
+- **Branch:** leave empty for the repository's default branch.
+- **Folder in the repository (optional):** sync the project with one folder only, such as `paper/` in a code repository. The rest of the repository is never changed.
+
+The repository can be empty (the first sync uploads the project), or already have files. To start from an existing repository, create an empty project and link it. A project made from a template also works: on the first sync, files that exist on only one side are kept on both, and a file that differs on the two sides (say, both have a `main.tex`) is shown to you to choose.
+
+### 3. Sync
+
+Once linked, **⟳ Sync** appears in the project's top bar for everyone with Editor access who has connected GitHub. Type an optional commit message and click **Sync now**. LabTeX then:
+
+1. fetches the branch from GitHub;
+2. commits LabTeX's changes since the last sync. People who edited since then are credited as co-authors when they've connected GitHub;
+3. merges with what changed on GitHub, line by line, like git: changes to different parts of a file are combined automatically;
+4. pushes the result and updates the project. People with the file open see the changes appear live, and anything typed during the sync is kept.
+
+A version-history snapshot ("Before GitHub sync") is saved before anything in the project changes, so a sync can be undone from 🕘 History. The result lists the files that were added, updated or removed.
+
+**Conflicts.** When the same lines changed in LabTeX and on GitHub, nothing is pushed or changed yet. LabTeX shows each such file with the conflicting parts (LabTeX's in blue, GitHub's in green), and you choose **Keep LabTeX's**, **Keep GitHub's**, or **Edit the merge…** to write the combined text yourself. *For all* applies one choice to every file. **Finish sync** completes the sync with your choices.
+
+**Good to know**
+- Only files in the project are synced. The PDF, logs and Python results aren't files of the project, so they never go to GitHub.
+- Symbolic links and submodules in the repository are left alone and aren't brought into LabTeX. Files over the upload limit stay on GitHub only, and the result says so.
+- Files that come from GitHub count as "written by someone else" for the Python helper, so it asks before running new or changed code from them.
+- A protected branch can't be pushed to directly. Link the project to another branch and merge it with a pull request on GitHub.
+- GitHub rejects files over 100 MB.
+- Syncing happens when someone clicks Sync; there's no automatic sync.
+- **Unlink** (in GitHub sync…) stops syncing. It doesn't delete anything, here or on GitHub.
+
 ## For lab admins
 
 Lab admins manage people from the **Team** page.
@@ -601,7 +651,7 @@ To use another mail server, such as a university mail relay, set `SMTP_HOST` and
 
 ```bash
 sudo apt install texlive-full latexmk nodejs npm                 # Node 20+ required
-sudo apt install pandoc poppler-utils ghostscript librsvg2-bin   # conversion and figures (pandoc 3+)
+sudo apt install pandoc poppler-utils ghostscript librsvg2-bin git   # conversion, figures (pandoc 3+), GitHub sync (git 2.38+)
 # Install Quarto (https://quarto.org/docs/download/) to compile .qmd projects,
 # and chromium for Mermaid diagrams in Quarto PDFs (sudo apt install chromium)
 npm ci
@@ -641,6 +691,7 @@ Set these in `docker-compose.yml` (or as environment variables without Docker).
 | `SMTP_HOST` / `SMTP_PORT` | Gmail: `smtp.gmail.com` / `465` | Mail server, for accounts other than Gmail (port `587` uses STARTTLS) |
 | `SMTP_SECURE` | `true` for port 465 | Force TLS on (`true`) or STARTTLS (`false`) |
 | `MAIL_FROM` / `MAIL_FROM_NAME` | `SMTP_USER` / `LabTeX` | Sender address and name |
+| `LABTEX_SECRET` | *(generated)* | Key that encrypts saved GitHub tokens. Without it, LabTeX creates `secret.key` in the data folder. If it changes, people must add their tokens again |
 | `PUBLIC_URL` | *(none)* | The address people use to open LabTeX; used for links in emails |
 
 The sign-up mode and the email domains for share suggestions are set by admins on the Team page, not here.
@@ -656,6 +707,7 @@ The sign-up mode and the email domains for share suggestions are set by admins o
   - `latexmkrc` files inside projects are ignored, because they are Perl code. LabTeX uses its own.
   - In Docker, TeX runs as a separate `texrunner` account that can't read the database, and compiles are stopped after the time limit.
 - **Quarto:** code cells are never run on the server. Filters, extensions, project scripts, engine options and file paths that point outside the project are removed before rendering. The HTML preview runs in a sandboxed frame.
+- **GitHub:** tokens are encrypted with AES-256-GCM, sent to GitHub only in an HTTP header (never in a URL or on a command line), and used only for the person's own syncs. Repositories are handled as git objects in a bare mirror (`DATA_DIR/git/`), never checked out as files, so symlinks, hooks or huge files in a repository can't touch the server.
 - **Python:** code runs only on users' own computers, through the helper, after the approval rules described above. Helper tokens are stored hashed and can be removed from the Python helper page.
 - **Roles:** the server checks every edit, comment and setting change against the person's role, not just the buttons on screen.
 - **Search** runs in the browser on files the person can already read.
@@ -676,6 +728,7 @@ helper:  labtex_helper.py long-polls /api/helper/next, runs cells locally, posts
 - `server/`:
   - `index.js`: REST API.
   - `notify.js`, `mail.js`: in-app notifications and notification emails.
+  - `gitsync.js`: GitHub sync (tokens, bare mirrors, three-way merges with git plumbing).
   - `collab.js`: Yjs WebSocket server.
   - `compile.js`: latexmk, queues, log parser.
   - `diagnose.js`: plain-language error explanations.
